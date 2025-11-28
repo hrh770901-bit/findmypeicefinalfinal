@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>나의 조각 찾기 프로젝트 회고</title>
+    <!-- Tailwind CSS 로드 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* 커스텀 폰트 및 기본 스타일 설정 */
+        body {
+            font-family: 'Inter', 'Noto Sans KR', sans-serif;
+            background-color: #f3f4f6; /* 밝은 회색 배경 */
+        }
+        .container-card {
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s ease-in-out;
+        }
+        .container-card:hover {
+            transform: translateY(-2px);
+        }
+        .reflection-title {
+            color: #3b82f6; /* 블루 색상 */
+        }
+    </style>
+</head>
+<body class="p-4 sm:p-8">
+
+    <div id="app" class="max-w-4xl mx-auto">
+
+        <!-- 헤더 섹션 -->
+        <header class="text-center mb-8">
+            <h1 class="text-3xl sm:text-4xl font-extrabold reflection-title mb-2">🧩 나의 조각 찾기 프로젝트 회고</h1>
+            <p class="text-gray-600 text-lg">성장한 나를 기록하고, 다음 다짐을 해보아요.</p>
+        </header>
+
+        <!-- 회고 입력 폼 카드 -->
+        <div class="container-card bg-white p-6 sm:p-10 rounded-xl mb-10">
+            <h2 class="text-2xl font-bold mb-6 border-b pb-2 text-gray-800">나의 성장 기록</h2>
+            
+            <div class="space-y-6">
+                <!-- 1. 이름 입력 -->
+                <div>
+                    <label for="studentName" class="block text-sm font-medium text-gray-700 mb-1">이름:</label>
+                    <input type="text" id="studentName" placeholder="예: 조각 찾기"
+                           class="w-full p-3 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500" required>
+                </div>
+
+                <!-- 2. 나의 조각 의미 입력 -->
+                <div>
+                    <label for="pieceMeaning" class="block text-sm font-medium text-gray-700 mb-1">나의 조각(색, 모양)이 나에게 의미하는 것:</label>
+                    <textarea id="pieceMeaning" rows="4" placeholder="예: 노란색은 나의 활발한 에너지를, 둥근 모양은 친구들과 조화롭게 지내고 싶은 마음을 상징합니다."
+                              class="w-full p-3 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500" required></textarea>
+                </div>
+
+                <!-- 3. 성장 다짐 입력 -->
+                <div>
+                    <label for="growthCommitment" class="block text-sm font-medium text-gray-700 mb-1">이번 활동을 통해 깨달은 점과 성장 다짐:</label>
+                    <textarea id="growthCommitment" rows="4" placeholder="예: 나는 작지만 온전한 나 자신이라는 것을 깨달았습니다. 앞으로는 나를 더 소중히 여기고, 친구의 조각도 존중하겠습니다."
+                              class="w-full p-3 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500" required></textarea>
+                </div>
+            </div>
+
+            <!-- 제출 버튼 -->
+            <div class="mt-8 text-center">
+                <button onclick="submitReflection()"
+                        class="w-full sm:w-auto px-6 py-3 bg-blue-600 text-white font-semibold rounded-full hover:bg-blue-700 transition duration-300 ease-in-out transform hover:scale-105 focus:outline-none focus:ring-4 focus:ring-blue-300">
+                    나의 조각 찾기 회고 제출하기 🎉
+                </button>
+            </div>
+        </div>
+
+        <!-- 결과 출력 섹션 -->
+        <div id="reflectionResult" class="hidden container-card bg-green-50 p-6 sm:p-10 rounded-xl border-t-4 border-green-500">
+            <h2 class="text-2xl font-bold text-green-700 mb-4 flex items-center">
+                <svg class="w-6 h-6 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                회고가 성공적으로 기록되었어요!
+            </h2>
+            
+            <!-- AI 응원 메시지 버튼 및 영역 -->
+            <div class="flex flex-col items-center mb-6">
+                <button id="generateAiFeedbackButton" onclick="generateAiFeedback()" 
+                    class="w-full sm:w-auto px-6 py-2 bg-purple-600 text-white font-semibold rounded-full hover:bg-purple-700 transition duration-300 ease-in-out transform hover:scale-105 focus:outline-none focus:ring-4 focus:ring-purple-300">
+                    ✨ 보건선생님의 응원 메시지 받기
+                </button>
+                <div id="loadingIndicator" class="mt-4 hidden text-center text-purple-600 font-semibold">
+                    💜 보건선생님이 따뜻한 마음을 담아 메시지를 작성 중이에요...
+                </div>
+            </div>
+            
+            <div id="aiFeedbackContainer" class="mt-4 p-4 border border-purple-300 bg-purple-100 rounded-lg hidden transition-opacity duration-500">
+                <h3 class="font-bold text-purple-800 mb-2 flex items-center">
+                    <span class="text-xl mr-2">💌</span> 보건선생님의 격려 메시지
+                </h3>
+                <p id="aiFeedbackText" class="whitespace-pre-wrap text-purple-900 font-medium"></p>
+            </div>
+
+            <div id="resultContent" class="space-y-4 text-gray-700 mt-6 pt-4 border-t border-gray-200">
+                <!-- 결과 내용이 여기에 삽입됩니다. -->
+            </div>
+            <p class="mt-6 text-sm text-green-600">이 내용을 복사하거나 캡처하여 선생님께 제출해 보세요.</p>
+        </div>
+
+        <!-- 에러 메시지 출력 섹션 -->
+        <div id="errorMessage" class="hidden container-card bg-red-50 p-4 rounded-lg border-l-4 border-red-500 text-red-700">
+            모든 항목을 빠짐없이 입력해주세요!
+        </div>
+
+    </div>
+
+    <script>
+        // API Key는 보안상 비워 둡니다. Canvas 환경에서 자동으로 제공됩니다.
+        const apiKey = ""; 
+        const API_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyCaTqmAD_yFh1Bef6cRgU0PUZahl-8EMdc",
+    authDomain: "peice1.firebaseapp.com",
+    projectId: "peice1",
+    storageBucket: "peice1.firebasestorage.app",
+    messagingSenderId: "435338151130",
+    appId: "1:435338151130:web:9679bfbfa0cc0060e511e3",
+    measurementId: "G-8T2GEREZPN"
+  };
+        /**
+         * 지수 백오프를 사용하여 fetch 요청을 수행합니다.
+         */
+        async function fetchWithExponentialBackoff(url, options, retries = 5) {
+            for (let i = 0; i < retries; i++) {
+                try {
+                    const response = await fetch(`${url}?key=${apiKey}`, options);
+                    if (response.status === 429 && i < retries - 1) { // Too Many Requests
+                        const delay = Math.pow(2, i) * 1000 + Math.random() * 1000;
+                        await new Promise(resolve => setTimeout(resolve, delay));
+                        continue;
+                    }
+                    if (!response.ok) {
+                        throw new Error(`API request failed with status ${response.status}: ${await response.text()}`);
+                    }
+                    return response;
+                } catch (error) {
+                    if (i === retries - 1) throw error;
+                    const delay = Math.pow(2, i) * 1000 + Math.random() * 1000;
+                    await new Promise(resolve => setTimeout(resolve, delay));
+                }
+            }
+        }
+
+
+        /**
+         * AI 응원 메시지를 생성하고 화면에 표시합니다.
+         */
+        async function generateAiFeedback() {
+            const name = document.getElementById('studentName').value.trim();
+            const meaning = document.getElementById('pieceMeaning').value.trim();
+            const commitment = document.getElementById('growthCommitment').value.trim();
+            
+            const aiFeedbackTextDiv = document.getElementById('aiFeedbackText');
+            const loadingIndicator = document.getElementById('loadingIndicator');
+            const aiFeedbackContainer = document.getElementById('aiFeedbackContainer');
+            const generateAiFeedbackButton = document.getElementById('generateAiFeedbackButton');
+
+            // 입력값 유효성 검사
+            if (!name || !meaning || !commitment) {
+                showCustomMessage("🚨 AI 메시지를 생성하려면 이름과 모든 회고 내용을 먼저 입력하고 제출해야 합니다!");
+                return;
+            }
+
+            // 로딩 시작
+            generateAiFeedbackButton.classList.add('hidden');
+            aiFeedbackContainer.classList.add('hidden');
+            loadingIndicator.classList.remove('hidden');
+            aiFeedbackTextDiv.textContent = "";
+
+            const systemPrompt = `
+                너는 초등학교 보건교사의 따뜻하고 친절하며 격려하는 말투를 사용하는 AI 챗봇이야.
+                학생의 회고 내용을 분석하여 긍정적인 평가와 함께 성장 다짐을 응원하는 2~3문장의 메시지를 한국어로 작성해 줘.
+                학생에게 깊은 공감과 자존감을 심어주는 메시지를 작성해야 해.
+                학생의 이름은 언급하지 마.
+            `;
+
+            const userQuery = `
+                학생의 회고 내용입니다:
+                1. 조각의 의미: ${meaning}
+                2. 성장 다짐: ${commitment}
+                
+                이 내용을 바탕으로 학생에게 따뜻한 격려 메시지를 작성해 주세요.
+            `;
+
+            const payload = {
+                contents: [{ parts: [{ text: userQuery }] }],
+                systemInstruction: { parts: [{ text: systemPrompt }] },
+                config: {
+                    temperature: 0.7
+                }
+            };
+
+            try {
+                const response = await fetchWithExponentialBackoff(API_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const result = await response.json();
+                const aiText = result.candidates?.[0]?.content?.parts?.[0]?.text || "메시지 생성에 실패했어요. 다시 시도해 주세요.";
+                
+                aiFeedbackTextDiv.textContent = aiText;
+                aiFeedbackContainer.classList.remove('hidden');
+                
+            } catch (error) {
+                console.error("Gemini API call failed:", error);
+                aiFeedbackTextDiv.textContent = "AI 메시지를 불러오는 중 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.";
+                aiFeedbackContainer.classList.remove('hidden');
+            } finally {
+                // 로딩 종료
+                loadingIndicator.classList.add('hidden');
+                generateAiFeedbackButton.classList.remove('hidden');
+                aiFeedbackContainer.scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+
+
+        // JavaScript 함수: 회고 내용을 처리하고 결과를 출력합니다.
+        function submitReflection() {
+            const name = document.getElementById('studentName').value.trim();
+            const meaning = document.getElementById('pieceMeaning').value.trim();
+            const commitment = document.getElementById('growthCommitment').value.trim();
+            
+            const resultDiv = document.getElementById('reflectionResult');
+            const resultContent = document.getElementById('resultContent');
+            const errorDiv = document.getElementById('errorMessage');
+
+            // AI 버튼 초기화 및 숨기기
+            const generateAiFeedbackButton = document.getElementById('generateAiFeedbackButton');
+            const aiFeedbackContainer = document.getElementById('aiFeedbackContainer');
+            generateAiFeedbackButton.classList.add('hidden');
+            aiFeedbackContainer.classList.add('hidden');
+
+
+            // 입력값 유효성 검사
+            if (!name || !meaning || !commitment) {
+                errorDiv.classList.remove('hidden');
+                resultDiv.classList.add('hidden');
+                // 에러 메시지를 강조하기 위해 잠시 색상을 변경
+                errorDiv.style.transform = 'scale(1.05)';
+                setTimeout(() => {
+                    errorDiv.style.transform = 'scale(1)';
+                }, 300);
+                return;
+            }
+
+            // 에러 메시지 숨기기
+            errorDiv.classList.add('hidden');
+            
+            // 결과 메시지 생성
+            const resultHTML = `
+                <div class="bg-white p-4 rounded-lg border">
+                    <p class="font-bold text-lg mb-2 text-blue-800">✨ 나를 찾은 이야기 - ${name} 학생</p>
+                    
+                    <h3 class="font-semibold text-gray-900 mt-3">1. 나의 조각이 나에게 의미하는 것:</h3>
+                    <p class="whitespace-pre-wrap">${meaning}</p>
+                    
+                    <h3 class="font-semibold text-gray-900 mt-3">2. 나의 깨달음과 성장 다짐:</h3>
+                    <p class="whitespace-pre-wrap">${commitment}</p>
+                    
+                    <p class="mt-4 text-sm text-purple-600">
+                        ${name} 학생의 소중한 깨달음을 응원합니다. 이 다짐은 앞으로도 큰 힘이 될 거예요!
+                    </p>
+                </div>
+            `;
+
+            // 결과 출력 영역에 내용 삽입
+            resultContent.innerHTML = resultHTML;
+            resultDiv.classList.remove('hidden');
+            
+            // AI 버튼 보이기
+            generateAiFeedbackButton.classList.remove('hidden');
+            
+            // 결과 영역으로 스크롤 이동
+            resultDiv.scrollIntoView({ behavior: 'smooth' });
+        }
+        
+        // Custom Alert/Message Box (for UX)
+        function showCustomMessage(message) {
+            let msgBox = document.getElementById('custom-message-box');
+            if (!msgBox) {
+                msgBox = document.createElement('div');
+                msgBox.id = 'custom-message-box';
+                msgBox.className = 'fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-white p-6 rounded-lg shadow-xl z-[100] text-center max-w-sm border-t-4 border-[#3b82f6] opacity-0 transition-opacity duration-300';
+                msgBox.innerHTML = `
+                    <p id="custom-message-text" class="text-gray-800 font-medium whitespace-pre-wrap mb-4"></p>
+                    <button onclick="document.getElementById('custom-message-box').classList.add('opacity-0'); setTimeout(() => document.getElementById('custom-message-box').remove(), 300);" class="bg-blue-600 text-white py-2 px-4 rounded-lg text-sm hover:bg-blue-700">확인</button>
+                `;
+                document.body.appendChild(msgBox);
+            }
+            document.getElementById('custom-message-text').textContent = message;
+            msgBox.classList.remove('opacity-0');
+            
+            clearTimeout(window.messageTimeout);
+            window.messageTimeout = setTimeout(() => {
+                if(document.getElementById('custom-message-box')) {
+                    document.getElementById('custom-message-box').classList.add('opacity-0');
+                    setTimeout(() => document.getElementById('custom-message-box').remove(), 300);
+                }
+            }, 5000);
+        }
+    </script>
+</body>
+</html>
